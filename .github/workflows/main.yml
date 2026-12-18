@@ -1,0 +1,15 @@
+name: Build Unsigned IPA
+on: push
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: xcodebuild -project 咕嘎小票机.xcodeproj -scheme 咕嘎小票机 -configuration Release -archivePath build/unsigned.xcarchive archive CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO
+      - name: Package IPA
+        run: xcodebuild -exportArchive -archivePath build/unsigned.xcarchive -exportPath build -exportOptionsPlist <(echo '{"method":"developer-id"}')
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-ipa
+          path: build/*.ipa
